@@ -44,6 +44,7 @@ Para cada item de `search` aplica‑se o conjunto de parâmetros abaixo. Nem tod
 O bloco `report` contém as informações de notificação. Não há validação estrita no esquema, mas **deve existir pelo menos um mecanismo de envio** (por exemplo `emails`, `slack_webhook`, `discord_webhook` ou `notification`).
 
 - **attach_csv** *(opcional)*: Anexar no email o resultado da pesquisa em CSV. Default: False.
+- **save_csv** *(opcional)*: Salva o CSV enviado por e-mail em um banco de dados.
 - **discord_webhook** *(opcional)*: URL de Webhook para integração com o Discord.
 - **notification** *(opcional)*: Integração com aplicativos de mensagens via [Apprise](https://github.com/caronc/apprise).
 - **emails** *(opcional)*: Lista de emails dos destinatários. Normalmente ao menos este campo ou um webhook deve ser preenchido.

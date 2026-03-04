@@ -77,6 +77,7 @@ x-airflow-common: &airflow-common
     - ./dag_load_inlabs:/opt/airflow/dags/dag_load_inlabs
     - ./tests:/opt/airflow/tests # for test purpose
     - ./schemas:/opt/airflow/schemas # for test purpose
+    - ./dbdata:/opt/airflow/dbdata
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     postgres:
@@ -112,6 +113,8 @@ services:
       timeout: 10s
       retries: 5
     restart: always
+    volumes:
+      - ./dbdata:/opt/airflow/dbdata
 
   airflow-scheduler:
     <<: *airflow-common
@@ -128,6 +131,7 @@ services:
       - '143:143' # Change the number before : to the port the IMAP server should be accessible on
     volumes:
       - smtp4dev-data:/smtp4dev
+      - ./dbdata:/opt/airflow/dbdata
     environment:
       - ServerOptions__HostName=smtp4dev
 # selenium:

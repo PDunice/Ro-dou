@@ -45,7 +45,8 @@ from airflow.utils.email import send_email
 from airflow.models import Variable
 
 SearchResult = Dict[str, Dict[str, Dict[str, List[dict]]]]
-
+path = "/opt/airflow/dbdata/anexos.db"
+my_db = Dataset(path)
 
 def merge_results(*dicts: SearchResult) -> SearchResult:
     """
@@ -699,6 +700,7 @@ class DouDigestDagGenerator:
                     "specs": specs,
                     "report_date": template_ano_mes_dia_trigger_local_time,
                 },
+                outlets = [my_db] if specs.report.save_csv else []
             )
 
             # pylint: disable=pointless-statement

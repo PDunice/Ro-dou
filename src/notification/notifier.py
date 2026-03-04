@@ -28,7 +28,7 @@ class Notifier:
     def __init__(self, specs: DAGConfig) -> None:
         self.senders = []
         if specs.report.emails:
-            self.senders.append(EmailSender(specs.report))
+            self.senders.append(EmailSender(specs.report, specs.id))
         if specs.report.discord:
             self.senders.append(DiscordSender(specs.report))
         if specs.report.slack:

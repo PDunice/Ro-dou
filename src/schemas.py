@@ -204,6 +204,10 @@ class ReportConfig(BaseModel):
         description="Se deve anexar um arquivo CSV com os resultados da pesquisa."
         "Default: False.",
     )
+    save_csv: Optional[bool] = Field(
+        default=False,
+        description="Se deve salva o CSV com os resultados da pesquisa no BD."
+    )
     subject: Optional[str] = Field(
         default=None, description="Assunto do relatório por e-mail"
     )

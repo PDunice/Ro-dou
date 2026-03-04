@@ -21,6 +21,7 @@ sys.path.insert(0, parent_dir)
 
 from notification.isender import ISender
 from notification.templateManager import TemplateManager
+from notification.salvar_BD import salvar_DB
 
 from schemas import ReportConfig
 
@@ -30,10 +31,11 @@ class EmailSender(ISender):
 
     highlight_tags = ("<span class='highlight' style='background:#FFA;'>", "</span>")
 
-    def __init__(self, report_config: ReportConfig) -> None:
+    def __init__(self, report_config: ReportConfig, dag_id: str) -> None:
         self.report_config = report_config
         self.search_report = ""
         self.watermark = ""
+        self.dag_id = dag_id
 
     def send(self, search_report: list, report_date: str):
         """Builds the email content, the CSV if applies, and send it"""
@@ -193,7 +195,10 @@ class EmailSender(ISender):
 
     def get_csv_tempfile(self) -> NamedTemporaryFile:
         temp_file = NamedTemporaryFile(prefix="extracao_dou_", suffix=".csv")
-        self.convert_report_to_dataframe().to_csv(temp_file, index=False)
+        df = self.convert_report_to_dataframe()
+        if self.report_config.save_csv:
+            salvar_DB(df, self.dag_id)
+        df.to_csv(temp_file, index=False)
         return temp_file
 
     def convert_report_to_dataframe(self) -> pd.DataFrame:
