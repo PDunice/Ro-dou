@@ -9,6 +9,9 @@ def salvar_DB(df: pd.DataFrame, dag_id):
     df["Email"] = ""
     df["CNPJ"] = ""
     df["CEP"] = ""
+    df["Latitude"] = ""
+    df["Longitude"] = ""
+    df["Dinheiro"] = ""
     df["id_dag"] = dag_id
     df["Processado"] = 0
     print(df.head())
@@ -33,6 +36,9 @@ def salvar_DB(df: pd.DataFrame, dag_id):
                 Email VARCHAR(300),
                 CNPJ VARCHAR(300),
                 CEP VARCHAR(300),
+                Latitude VARCHAR(300),
+                Longitude VARCHAR(300),
+                Dinheiro VARCHAR(300),
                 id_dag VARCHAR(300),
                 Processado INTEGER
             )
@@ -57,6 +63,9 @@ def salvar_DB(df: pd.DataFrame, dag_id):
         "Email": sqlalchemy.types.VARCHAR(length=300),
         "CNPJ": sqlalchemy.types.VARCHAR(length=300),
         "CEP": sqlalchemy.types.VARCHAR(length=300),
+        "Latitude": sqlalchemy.types.VARCHAR(length=300),
+        "Longitude": sqlalchemy.types.VARCHAR(length=300),
+        "Dinheiro": sqlalchemy.types.VARCHAR(length=300),
         "id_dag": sqlalchemy.types.VARCHAR(length=300),
         "Processado": sqlalchemy.types.INTEGER
         },
