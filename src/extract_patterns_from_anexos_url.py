@@ -31,6 +31,7 @@ import logging
 import time
 from bs4 import BeautifulSoup
 import re
+import json
 
 
 import pandas as pd
@@ -40,6 +41,8 @@ from openpyxl.utils import get_column_letter
 from openpyxl.styles import Alignment
 
 path = "/opt/airflow/dbdata/anexos.db"
+nome_tabela = "atos_dou"
+
 my_db = Dataset(path)
 
 
@@ -83,9 +86,18 @@ def _request_page(url: str):
         return requests.get(url, headers=headers, timeout=10)
 
 
-def gerar_urls():
+def buscar_df_url_em_pdf():
     # Conecta ao banco
-    nome_tabela = "atos_dou"
+    conn = sqlite3.connect(path)
+
+    # Lê itens não processados na tabela
+    df = pd.read_sql_query(f"SELECT * FROM {nome_tabela} WHERE Processado = -1", conn)
+    conn.close()
+
+    return df
+
+def buscar_df():
+    # Conecta ao banco
     conn = sqlite3.connect(path)
 
     # Lê itens não processados na tabela
@@ -94,9 +106,41 @@ def gerar_urls():
 
     return df
 
+def converter_url_pdf(**context):
+    df: pd.DataFrame = context["ti"].xcom_pull(task_ids="buscar_df_url_em_pdf")
+    conn = sqlite3.connect(path)
+    cursor = conn.cursor()
+    for idx, row in df.iterrows():
+        idmateria = row['idmateria']
+        id = row["id"]
+
+        nova_url_requisicao = f"https://www.in.gov.br/consulta/-/buscar/dou?q={idmateria}&s=todos&exactDate=all&sortType=0"
+        request = _request_page(url=nova_url_requisicao)
+        soup = BeautifulSoup(request.content, "html.parser")
+
+        elemento_scrip = soup.find(id="_br_com_seatecnologia_in_buscadou_BuscaDouPortlet_params")
+
+        data = json.loads(elemento_scrip.get_text())
+
+        urlTitle =  f"https://www.in.gov.br/web/dou/-/{data['jsonArray'][0]['urlTitle']}"
+        
+        cursor.execute(
+            """
+            UPDATE atos_dou
+            SET 
+                URL = ?,
+                Processado = 0
+            WHERE id = ?
+            """,
+            (urlTitle, id),
+        )
+
+    conn.commit()
+    conn.close()
+
 
 def buscar_url(**context):
-    df: pd.DataFrame = context["ti"].xcom_pull(task_ids="gerar_urls")
+    df: pd.DataFrame = context["ti"].xcom_pull(task_ids="buscar_df")
     for idx, row in df.iterrows():
         request = _request_page(url=row["URL"])
         soup = BeautifulSoup(request.content, "html.parser")
@@ -284,7 +328,9 @@ with DAG(
     catchup=False,
 ):
     start = EmptyOperator(task_id="start")
-    gerar_urls = PythonOperator(task_id="gerar_urls", python_callable=gerar_urls)
+    buscar_df_url_em_pdf = PythonOperator(task_id="buscar_df_url_em_pdf", python_callable=buscar_df_url_em_pdf)
+    converter_url_pdf = PythonOperator(task_id="converter_url_pdf", python_callable=converter_url_pdf)
+    buscar_df = PythonOperator(task_id="buscar_df", python_callable=buscar_df)
     buscar_url = PythonOperator(
         task_id="buscar_url",
         python_callable=buscar_url,
@@ -297,4 +343,4 @@ with DAG(
 
     end = EmptyOperator(task_id="end")
 
-(start >> gerar_urls >> buscar_url >> gerar_excel >> end)
+(start >> buscar_df_url_em_pdf >> converter_url_pdf >> buscar_df >> buscar_url >> gerar_excel >> end)

@@ -139,6 +139,7 @@ class INLABSHook(BaseHook):
             "titulo",
             "subtitulo",
             "texto",
+            "idmateria"
             "terms_ignore",
         ]
         filtered_dict = {k: payload[k] for k in payload if k in allowed_keys}
@@ -379,6 +380,7 @@ class INLABSHook(BaseHook):
                 "id": "id",
                 "display_date_sortable": "display_date_sortable",
                 "artcategory": "hierarchyList",
+                "idmateria": "idmateria",
             }
             df.rename(columns=cols_rename, inplace=True)
             cols_output = list(cols_rename.values())

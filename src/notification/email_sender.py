@@ -179,6 +179,7 @@ class EmailSender(ISender):
                                     "url_new_tab": True,
                                     "abstract": result["abstract"],
                                     "date": result["date"],
+                                    "idmateria": result["idmateria"],
                                 }
                             )
 
@@ -213,6 +214,7 @@ class EmailSender(ISender):
             "Título",
             "Resumo",
             "Data",
+            "idmateria"
         ]
         del_header = True
         del_single_group = True
@@ -275,4 +277,5 @@ def repack_match(
         match["title"],
         match["abstract"],
         match["date"],
+        match["idmateria"],
     )

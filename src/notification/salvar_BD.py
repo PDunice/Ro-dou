@@ -1,5 +1,18 @@
 import sqlalchemy
+from bs4 import BeautifulSoup
 import pandas as pd
+
+
+def clean_html(text: str) -> str:
+    if pd.isna(text):
+        return text  # mantém NaN
+    # Parse do HTML
+    soup = BeautifulSoup(str(text), "html.parser")
+    # Extrai texto e normaliza espaços/pontuação
+    cleaned = soup.get_text(" ", strip=True)
+    # cleaned = re.sub(r"\s+", " ", cleaned)                 # espaços múltiplos
+    # cleaned = re.sub(r"\s+([,.;:!?])", r"\1", cleaned)     # espaço antes de pontuação
+    return cleaned
 
 
 def salvar_DB(df: pd.DataFrame, dag_id):
@@ -13,8 +26,9 @@ def salvar_DB(df: pd.DataFrame, dag_id):
     df["Longitude"] = ""
     df["Dinheiro"] = ""
     df["id_dag"] = dag_id
-    df["Processado"] = 0
-    print(df.head())
+    df["Processado"] = -1
+    df["Resumo"] = df["Resumo"].apply(clean_html)
+    print(df['idmateria'])
     
     db_path = "/opt/airflow/dbdata/anexos.db"
     engine = sqlalchemy.create_engine(f"sqlite:///{db_path}")
@@ -23,6 +37,7 @@ def salvar_DB(df: pd.DataFrame, dag_id):
         conn.execute(sqlalchemy.text("""
             CREATE TABLE IF NOT EXISTS atos_dou (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                idmateria VARCHAR(300),
                 Consulta VARCHAR(300),
                 Grupo VARCHAR(300),
                 Termo_de_pesquisa VARCHAR(300),
@@ -50,6 +65,7 @@ def salvar_DB(df: pd.DataFrame, dag_id):
     if_exists="append",
     index=False,
     dtype={
+        "idmateria": sqlalchemy.types.VARCHAR(length=300),
         "Consulta": sqlalchemy.types.VARCHAR(length=300),
         "Grupo": sqlalchemy.types.VARCHAR(length=300),
         "Termo_de_pesquisa": sqlalchemy.types.VARCHAR(length=300),
